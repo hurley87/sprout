@@ -12,6 +12,7 @@ describe("Christmas tree theme", () => {
       complete: "The tree is all counted!",
     });
     expect(theme.statusCue).toBe("glow");
+    expect(theme.quietWelcome).toBe(true);
     expect(theme.successLabel).toBe(christmasTreeSuccessLabel);
   });
 

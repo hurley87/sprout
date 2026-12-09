@@ -26,6 +26,8 @@ export type LessonScreenTheme = {
   readonly lesson: LessonDefinition;
   readonly copy: PresentationCopy;
   readonly statusCue?: "glow";
+  /** Hide the welcome pill before Play; screen readers still hear the welcome copy. */
+  readonly quietWelcome?: boolean;
   /** "night": dark controls for a night-time scene. "pastel": light plum controls for a pastel stage. */
   readonly palette?: "night" | "pastel";
   readonly progressIcons?: Readonly<Record<string, string>>;
@@ -107,6 +109,7 @@ export function LessonScreen({
       : presentation;
   // The glow replaces the pill only while the conversation is live; other states keep their words.
   const glowing = glow && activity !== "off";
+  const quiet = theme.quietWelcome === true && shown.kind === "welcome";
   // Authored order of the rendered scene; the terminal render has no counting node.
   const step = node ? nodeIds.indexOf(node.id) : nodeIds.length;
 
@@ -126,9 +129,10 @@ export function LessonScreen({
         </div>
         <div className={styles.top}>
           <h1 className={styles.title}>Sprout</h1>
-          <div className={styles.status} data-status-cue={glowing ? "glow" : undefined}>
-            {glow ? <GlowCue activity={activity} palette={theme.palette} /> : <VoiceCue activity={activity} />}
-            <p role={shown.kind === "error" ? "alert" : "status"} className={glowing ? "sr-only" : undefined}>
+          <div className={styles.status} data-status-cue={glowing ? "glow" : undefined} data-quiet={quiet || undefined}>
+            {!quiet &&
+              (glow ? <GlowCue activity={activity} palette={theme.palette} /> : <VoiceCue activity={activity} />)}
+            <p role={shown.kind === "error" ? "alert" : "status"} className={glowing || quiet ? "sr-only" : undefined}>
               {shown.message}
             </p>
           </div>

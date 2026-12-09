@@ -17,6 +17,7 @@ export function christmasTreeTheme(seed: number): LessonScreenTheme {
     },
     successLabel: christmasTreeSuccessLabel,
     statusCue: "glow",
+    quietWelcome: true,
     palette: "pastel",
     progress: {
       base: "border-2 border-emerald-800",

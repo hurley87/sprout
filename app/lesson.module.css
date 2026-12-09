@@ -58,6 +58,12 @@
   margin: 0;
 }
 
+.status[data-quiet] {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
 /* During the conversation the pill keeps its place but holds an abstract cue instead of words. */
 .status[data-status-cue="glow"] {
   padding: 0.45rem 1.1rem;
