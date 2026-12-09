@@ -3,7 +3,6 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   CHRISTMAS_TREE_FIXED,
-  CHRISTMAS_TREE_ICONS,
   CHRISTMAS_TREE_SLOTS,
   christmasTreePlacements,
   type ChristmasTreePlacement,
@@ -35,18 +34,16 @@ function separated(a: ReturnType<typeof bounds>, b: ReturnType<typeof bounds>, g
   );
 }
 
-function readSvg(asset: string) {
-  const source = readFileSync(`public/christmas-tree/${asset}.svg`, "utf8");
-  const { documentElement } = new DOMParser().parseFromString(source, "image/svg+xml");
-  expect(documentElement.localName, asset).toBe("svg");
-  expect(documentElement.namespaceURI, asset).toBe("http://www.w3.org/2000/svg");
-  const viewBox = (documentElement.getAttribute("viewBox") ?? "").trim().split(/\s+/).map(Number);
-  expect(viewBox, asset).toHaveLength(4);
-  expect(viewBox.every(Number.isFinite), asset).toBe(true);
-  const [, , width, height] = viewBox;
+function readPng(asset: string) {
+  const bytes = readFileSync(`public/christmas-tree/${asset}.png`);
+  expect(bytes.subarray(0, 8).toString("hex"), asset).toBe("89504e470d0a1a0a");
+  expect(bytes.subarray(12, 16).toString("ascii"), asset).toBe("IHDR");
+  const width = bytes.readUInt32BE(16);
+  const height = bytes.readUInt32BE(20);
   expect(width, asset).toBeGreaterThan(0);
   expect(height, asset).toBeGreaterThan(0);
-  return { documentElement, width, height };
+  // Colour types 4 and 6 carry an alpha channel.
+  return { width, height, alpha: bytes[25] === 4 || bytes[25] === 6 };
 }
 
 describe("Christmas tree scene", () => {
@@ -84,41 +81,25 @@ describe("Christmas tree scene", () => {
     }
   });
 
-  it("keeps the light bulbs outside the item boxes", () => {
-    const { documentElement, width, height } = readSvg(CHRISTMAS_TREE_FIXED.lights.asset);
-    const bulbs = documentElement.querySelectorAll("#bulbs rect");
-    expect(bulbs.length).toBeGreaterThan(0);
-    for (const bulb of bulbs) {
-      const x = Number(bulb.getAttribute("x"));
-      const y = Number(bulb.getAttribute("y"));
-      const right = x + Number(bulb.getAttribute("width"));
-      const bottom = y + Number(bulb.getAttribute("height"));
-      const box = { left: x / width, right: right / width, top: y / height, bottom: bottom / height };
-      for (const placement of slots) {
-        expect(separated(bounds(placement), box), `${placement.asset} and bulb at ${x}, ${y}`).toBe(true);
-      }
-    }
-  });
-
-  it("references valid SVGs whose viewBoxes match the placement aspects", () => {
+  it("references PNGs whose sizes match the placement aspects", () => {
     const placements = [...slots, ...Object.values(CHRISTMAS_TREE_FIXED)];
-    const assets = new Set([
+    const overlays = new Set([
       ...placements.map(placement => placement.asset),
-      ...Object.values(CHRISTMAS_TREE_ICONS),
-      "living-room",
       "snow",
+      "fire",
       "present-pink-bow",
       "present-gold-bow",
     ]);
-    for (const asset of assets) {
-      const { documentElement, width, height } = readSvg(asset);
+    const background = readPng("living-room");
+    expect(background.height / background.width).toBeCloseTo(9 / 16, 2);
+    for (const asset of overlays) {
+      const { width, height, alpha } = readPng(asset);
+      expect(alpha, `${asset} is transparent`).toBe(true);
       for (const placement of placements.filter(placement => placement.asset === asset)) {
         expect(placement.aspect, asset).toBeCloseTo(height / width);
       }
       if (asset.endsWith("-bow")) {
-        const body = readSvg(asset.slice(0, -4));
-        expect(documentElement.querySelector("g#bow"), asset).not.toBeNull();
-        expect(body.documentElement.querySelector("g#bow"), asset).toBeNull();
+        const body = readPng(asset.slice(0, -4));
         expect([width, height], asset).toEqual([body.width, body.height]);
       }
     }

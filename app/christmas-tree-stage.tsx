@@ -3,13 +3,7 @@
 import Image from "next/image";
 import { useMemo, useState, type CSSProperties } from "react";
 import { christmasTreeArrangement, type ChristmasTreeKind } from "@/lib/lesson-runtime/christmas-tree-arrangement";
-import { CHRISTMAS_TREE_NAMES, CHRISTMAS_TREE_NODE_IDS } from "@/lib/lesson-runtime/christmas-tree-lesson";
-import {
-  CHRISTMAS_TREE_FIXED,
-  CHRISTMAS_TREE_ICONS,
-  christmasTreePlacements,
-  type ChristmasTreePlacement,
-} from "./christmas-tree-scene";
+import { CHRISTMAS_TREE_FIXED, christmasTreePlacements, type ChristmasTreePlacement } from "./christmas-tree-scene";
 import type { LessonStageProps } from "./lesson-screen";
 import styles from "./christmas-tree-stage.module.css";
 
@@ -18,9 +12,10 @@ const sceneLabel =
 const finaleLabel = "The decorated Christmas tree with a shining star and a snowy living room window";
 const background = "living-room";
 const snow = "snow";
+const fire = "fire";
 
 function artPath(asset: string) {
-  return `/christmas-tree/${asset}.svg`;
+  return `/christmas-tree/${asset}.png`;
 }
 
 function bowAsset(asset: string) {
@@ -62,19 +57,12 @@ export function ChristmasTreeStage({
   const placements = useMemo(() => christmasTreePlacements(christmasTreeArrangement(seed)), [seed]);
   const misses = christmasTreeMisses(snapshot, node);
   const kind = node?.presentation.kind as ChristmasTreeKind | undefined;
-  const icon = kind && CHRISTMAS_TREE_ICONS[kind];
-  const iconBow = icon && bowAsset(icon);
-  const orderedSlots = placements
-    .filter(item => item.kind === kind)
-    .sort((a, b) => a.placement.y - b.placement.y || a.placement.x - b.placement.x)
-    .map(item => item.slot);
   const assets = [
     background,
+    fire,
     snow,
     ...Object.values(CHRISTMAS_TREE_FIXED).map(item => item.asset),
     ...placements.flatMap(({ placement: { asset } }) => [asset, bowAsset(asset)]),
-    icon,
-    iconBow,
   ];
   const [loaded, setLoaded] = useState<ReadonlySet<string>>(() => new Set());
   const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set());
@@ -113,10 +101,15 @@ export function ChristmasTreeStage({
         <div className={styles.background} aria-hidden="true">
           {artwork(background, 1600, 900)}
         </div>
+        <div className={styles.fire} aria-hidden="true">
+          {artwork(fire, 170, 170)}
+          <span className={styles.fireGlow} />
+        </div>
         <div className={styles.snow} aria-hidden="true">
-          {artwork(snow, 32, 32)}
-          {artwork(snow, 32, 32)}
-          {artwork(snow, 32, 32)}
+          <div className={styles.snowfall}>
+            {artwork(snow, 400, 600)}
+            {artwork(snow, 400, 600)}
+          </div>
         </div>
         <div className={styles.objects} aria-hidden="true">
           {[CHRISTMAS_TREE_FIXED.tree, CHRISTMAS_TREE_FIXED.lights, CHRISTMAS_TREE_FIXED.star].map(placement => (
@@ -129,7 +122,6 @@ export function ChristmasTreeStage({
             </div>
           ))}
           {placements.map(({ kind: itemKind, slot, placement }) => {
-            const asked = itemKind === kind;
             const { asset, aspect } = placement;
             const bow = bowAsset(asset);
             const imageHeight = Math.round(108 * aspect);
@@ -139,10 +131,8 @@ export function ChristmasTreeStage({
                 className={styles.object}
                 data-kind={itemKind}
                 data-slot={slot}
-                data-asked={asked}
-                style={
-                  { ...position(placement), "--order": asked ? orderedSlots.indexOf(slot) : undefined } as CSSProperties
-                }
+                data-asked={itemKind === kind}
+                style={position(placement)}
               >
                 <div className={styles.item}>
                   {artwork(asset, 108, imageHeight)}
@@ -152,26 +142,12 @@ export function ChristmasTreeStage({
             );
           })}
         </div>
-        {!node && <p className={styles.complete}>Beautiful work!</p>}
         {(pending || unavailable) && (
           <div className={styles.loading} aria-hidden="true" data-artwork-state={unavailable ? "error" : "loading"}>
             {unavailable ? "The picture couldn’t load. Ask a grown-up to reload." : "Getting the picture ready…"}
           </div>
         )}
       </div>
-      {node && kind && icon && (
-        <div
-          key={`${node.id}-${renderToken ?? "preview"}`}
-          className={styles.bubble}
-          data-picture-cue={kind}
-          data-opening-cue={node.id === CHRISTMAS_TREE_NODE_IDS[0] || undefined}
-        >
-          <div className={styles.item}>
-            {artwork(icon, 72, 72, undefined, CHRISTMAS_TREE_NAMES[kind].plural)}
-            {iconBow && artwork(iconBow, 72, 72, styles.bow)}
-          </div>
-        </div>
-      )}
     </div>
   );
 }
