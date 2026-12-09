@@ -16,10 +16,12 @@ from that ID's seed. Definitions are memoised by seed.
 Each kind gets a distinct count from 1 to 5 and draws from six hand-placed
 slots. Three kinds are asked, with the fewest of those three first. The fourth
 stays in the picture as a distractor, and the full tree stays visible across
-rounds. A picture bubble shows the asked kind. Sprout cues each round with just
+rounds. There is no picture of the asked kind, since a child would count it
+as one more item. Sprout cues each round with just
 its plural name and keeps the total private until the child supplies it. On
-the second miss, Sprout is instructed to count along and stop before the last
-number. For a single item, Sprout invites the child to count without saying a
+the second miss, Sprout is instructed to count along, stop after the
+second-to-last number and wait however long it takes. If the child stays quiet
+it repeats only that number, never the last one. For a single item, Sprout invites the child to count without saying a
 number. A settled correct answer from the current round can advance the lesson
 independently of tutor confirmation. The `spokenNumberCheck` option checks the
 transcript against the expected count and can use the final number of a
@@ -27,21 +29,21 @@ finished count.
 [Lesson definition](../lib/lesson-runtime/christmas-tree-lesson.ts) ·
 [Spoken-number check](../lib/lesson-runtime/spoken-number-check.ts)
 
-The 8:5 objects box sits over the cover-cropped living room. The SVGs include
-the room, tree, star, lights, window snow, three colours of bauble, candy
-canes, gingerbread men and pink and gold presents with separate bows.
+The 8:5 objects box sits over the cover-cropped living room. The PNGs include
+the room, tree, star, lights, a window snow sheet, three colours of bauble,
+candy canes, gingerbread men and pink and gold presents. Each bow is a separate
+layer drawn on its present's canvas. Next.js optimises them
+like the other lessons' PNGs. The lights are one painted layer drawn beneath
+the items, so a bulb can sit partly behind an item. The flames are cut from the backdrop into `fire.png`, which flickers over the painted fire with a pulsing glow at all times. Snow also falls the whole time: two stacked
+copies of the snow sheet slide down inside the window's arch. Reduced motion
+keeps the fire and snow still. Down the Chimney
+and Which Stocking still use the old `tree.svg`, `lights.svg` and `snow.svg`.
 
-| Kind | Success move |
-| --- | --- |
-| Baubles | Swing and glint |
-| Candy canes | Wiggle |
-| Gingerbread men | Rock |
-| Presents | Bounce with a bow pop |
-
-The asked items move one at a time, 650 ms apart. The star is the visual voice
-cue. In the finale the star shines, the lights twinkle, snow falls in the
-window and the stage says “Beautiful work!” Reduced motion uses success
-highlights, a static hint and finale, and a bubble without the pop.
+A correct answer has no animation on the tree, which keeps the lesson moving.
+The lesson sets no success hold, so the next round follows 1.5 s after Sprout
+stops speaking. The star is the visual voice cue. In the finale the star shines
+and the lights twinkle, with no on-screen caption. Reduced motion uses a static
+hint and finale.
 [Artwork](../public/christmas-tree/) · [Stage styles](../app/christmas-tree-stage.module.css)
 
 The opt-in `trackDifficulties` flag records committed misses and explicit help
@@ -55,7 +57,7 @@ Down the Chimney uses the separate opt-in [count-along window](down-the-chimney-
 Which Stocking uses the opt-in [spoken colour check](which-stocking-counting.md#spoken-colour-check) to read colour answers.
 
 In development, Next.js can log “Image with src … has either width or height
-modified, but not the other” for item SVGs when one rendered dimension matches
+modified, but not the other” for item images when one rendered dimension matches
 its `<Image>` attribute exactly and the other differs. This warning has no
 effect on rendering.
 
@@ -76,8 +78,8 @@ and diagnostics export. All 18 runs passed with `--repeat-each=3`.
 ## Not performed
 
 Play on a real portrait phone with a child. Check whether the roughly 30 px
-ornaments are legible, whether the child notices the picture bubble, how the
+ornaments are legible, whether the spoken cue alone is enough, how the
 star and wrong-answer glows read and whether the success stagger feels right.
 
-A silence pulse on the bubble and a fresh draw on Play again are deferred.
+A fresh draw on Play again is deferred.
 Play again reuses the same tree. Reload the unseeded route to draw a seed again.

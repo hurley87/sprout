@@ -28,6 +28,7 @@ import {
   type LessonDefinition,
 } from "../lib/lesson-runtime/lesson-definition";
 import { resolveLessonDefinition } from "../lib/lesson-runtime/lesson-registry";
+import { createLiveSessionConfig } from "../lib/lesson-runtime/live-context";
 import { runtimeSource } from "../lib/lesson-runtime/lesson-runtime-reducer";
 import { applySpokenNumberCheck } from "../lib/lesson-runtime/spoken-number-check";
 import { classifierProposal } from "./helpers/runtime-classifier";
@@ -58,11 +59,12 @@ describe("Christmas tree lesson definitions", () => {
       id: lessonId,
       answerAcceptance: "learner_evidence",
       spokenNumberCheck: true,
-      addressLearnerByName: true,
       transitionQuietMs: 1_500,
-      successHoldMs: 3_000,
       trackDifficulties: true,
     });
+    expect(lesson.addressLearnerByName).toBeUndefined();
+    expect(lesson.successHoldMs).toBeUndefined();
+    expect(JSON.stringify(createLiveSessionConfig(lesson, "Evie"))).not.toContain("Evie");
     expect(validateLessonDefinition(lesson)).toBe(lesson);
     expect(lessonNodeOrder(lesson)).toEqual(CHRISTMAS_TREE_NODE_IDS);
     expect(Object.keys(lesson.nodes)).toEqual(CHRISTMAS_TREE_NODE_IDS);
@@ -192,7 +194,7 @@ describe("Christmas tree difficulty tracking", () => {
     expect(h.state.answerAccepted).toBe(true);
     h.send({ type: "output.activity", source: runtimeSource(h.state), state: "active" });
     h.send({ type: "output.activity", source: runtimeSource(h.state), state: "quiet" });
-    h.send({ type: "clock.tick", source: runtimeSource(h.state) }, lesson.successHoldMs);
+    h.send({ type: "clock.tick", source: runtimeSource(h.state) }, lesson.transitionQuietMs);
     const identity = h.state.pendingRender?.identity;
     expect(identity?.nodeId).toBe("round-2");
     h.send({ type: "render.confirmed", runtimeId: h.state.runtimeId, identity: identity! });

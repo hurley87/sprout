@@ -2,18 +2,9 @@
 import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { CHRISTMAS_TREE_ICONS, christmasTreePlacements } from "../app/christmas-tree-scene";
 import { ChristmasTreeStage, christmasTreeMisses } from "../app/christmas-tree-stage";
-import {
-  CHRISTMAS_TREE_KINDS,
-  christmasTreeArrangement,
-  type ChristmasTreeKind,
-} from "../lib/lesson-runtime/christmas-tree-arrangement";
-import {
-  CHRISTMAS_TREE_NAMES,
-  CHRISTMAS_TREE_NODE_IDS,
-  christmasTreeLesson,
-} from "../lib/lesson-runtime/christmas-tree-lesson";
+import { CHRISTMAS_TREE_KINDS, christmasTreeArrangement } from "../lib/lesson-runtime/christmas-tree-arrangement";
+import { CHRISTMAS_TREE_NODE_IDS, christmasTreeLesson } from "../lib/lesson-runtime/christmas-tree-lesson";
 import type { LessonNodeDefinition } from "../lib/lesson-runtime/lesson-definition";
 import type { LessonSnapshot } from "../lib/lesson-runtime/lesson-runtime";
 import { createLessonRuntime } from "../lib/lesson-runtime/lesson-runtime-reducer";
@@ -56,24 +47,10 @@ describe.each([0, 1, 42, 99])("Christmas tree stage with seed %i", seed => {
       expect(items.every(item => item.dataset.asked === String(kind === node?.presentation.kind))).toBe(true);
     }
 
-    const cue = document.querySelector("[data-picture-cue]");
-    if (node) {
-      const kind = node.presentation.kind as ChristmasTreeKind;
-      expect(cue?.getAttribute("data-picture-cue")).toBe(kind);
-      expect(cue?.hasAttribute("data-opening-cue")).toBe(nodeId === CHRISTMAS_TREE_NODE_IDS[0]);
-      const icon = cue?.querySelector(`img[src="/christmas-tree/${CHRISTMAS_TREE_ICONS[kind]}.svg"]`);
-      expect(icon?.getAttribute("alt")).toBe(CHRISTMAS_TREE_NAMES[kind].plural);
-      const asked = christmasTreePlacements(arrangement)
-        .filter(item => item.kind === kind)
-        .sort((a, b) => a.placement.y - b.placement.y || a.placement.x - b.placement.x);
-      for (const [index, { slot }] of asked.entries()) {
-        const item = stage.querySelector<HTMLElement>(`[data-asked="true"][data-slot="${slot}"]`);
-        expect(item?.style.getPropertyValue("--order")).toBe(String(index));
-      }
-    } else {
-      expect(cue).toBeNull();
-      expect(stage.querySelector("p")?.textContent).toBe("Beautiful work!");
-    }
+    // No picture of the asked kind: an extra item on screen would be counted too.
+    expect(document.querySelector("[data-picture-cue]")).toBeNull();
+    expect(document.querySelectorAll("img").length).toBe(stage.querySelectorAll("img").length);
+    if (!node) expect(stage.querySelector("p")).toBeNull();
 
     expect(stage.getAttribute("aria-label")).toBe(
       node

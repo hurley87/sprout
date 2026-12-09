@@ -7,14 +7,15 @@ import {
 const BOX_WIDTH = 800;
 const BOX_HEIGHT = 500;
 
+// Height over width of each PNG in public/christmas-tree/.
 const assetAspects = {
-  "bauble-pink": 82 / 72,
-  "bauble-gold": 82 / 72,
-  "bauble-purple": 82 / 72,
-  "candy-cane": 82 / 72,
-  gingerbread: 82 / 76,
-  "present-pink": 86 / 108,
-  "present-gold": 86 / 108,
+  "bauble-pink": 1,
+  "bauble-gold": 1,
+  "bauble-purple": 1,
+  "candy-cane": 1,
+  gingerbread: 1,
+  "present-pink": 258 / 324,
+  "present-gold": 258 / 324,
   tree: BOX_HEIGHT / BOX_WIDTH,
   star: 1,
   lights: BOX_HEIGHT / BOX_WIDTH,
@@ -36,7 +37,7 @@ function place(asset: ChristmasTreeAsset, x: number, y: number, width: number): 
 }
 
 function present(asset: "present-pink" | "present-gold", x: number, width: number): ChristmasTreePlacement {
-  return place(asset, x, 483 - (width * assetAspects[asset]) / 2, width);
+  return place(asset, x, 500 - (width * assetAspects[asset]) / 2, width);
 }
 
 type SixPlacements = readonly [
@@ -74,27 +75,20 @@ export const CHRISTMAS_TREE_SLOTS: Readonly<Record<ChristmasTreeKind, SixPlaceme
     place("gingerbread", 623, 358, 64),
   ],
   present: [
-    present("present-pink", 138, 88),
-    present("present-gold", 243, 98),
-    present("present-pink", 347, 83),
-    present("present-gold", 453, 90),
-    present("present-pink", 557, 96),
-    present("present-gold", 662, 85),
+    present("present-pink", 138, 75),
+    present("present-gold", 243, 83),
+    present("present-pink", 347, 71),
+    present("present-gold", 453, 77),
+    present("present-pink", 557, 82),
+    present("present-gold", 662, 72),
   ],
 };
 
 export const CHRISTMAS_TREE_FIXED = {
   tree: place("tree", 400, 250, BOX_WIDTH),
-  star: place("star", 400, 42, 64),
+  star: place("star", 400, 16, 64),
   lights: place("lights", 400, 250, BOX_WIDTH),
 } as const;
-
-export const CHRISTMAS_TREE_ICONS: Readonly<Record<ChristmasTreeKind, ChristmasTreeAsset>> = {
-  bauble: "bauble-pink",
-  "candy-cane": "candy-cane",
-  gingerbread: "gingerbread",
-  present: "present-pink",
-};
 
 export function christmasTreePlacements(arrangement: ChristmasTreeArrangement) {
   return CHRISTMAS_TREE_KINDS.flatMap(kind =>

@@ -24,12 +24,6 @@ const [firstRound, secondRound] = CHRISTMAS_TREE_NODE_IDS;
 const earlyAnswer = /\b(?:\d+|one|two|three|four|five)\b/i;
 const progressText = /^Scene [1-3](?:, (?:done|playing now))?$/;
 const unclearAnswer = "I'm not sure.";
-const successMoves = {
-  bauble: /swing$/,
-  "candy-cane": /wiggle$/,
-  gingerbread: /rock$/,
-  present: /bounce$/,
-};
 
 type Outcome = "correct" | "incorrect" | "unclear";
 type ClassifyRequest = Pick<ConversationStateClassifierInput, "nodeId" | "transcriptRevision" | "transcript"> & {
@@ -111,7 +105,7 @@ async function answer(
   page: Page,
   { microphone, observer }: Awaited<ReturnType<typeof setup>>,
   node: LessonNodeDefinition,
-  { outcome = "correct", successAnimation }: { outcome?: Outcome; successAnimation?: RegExp } = {},
+  { outcome = "correct" }: { outcome?: Outcome } = {},
 ) {
   const { id: nodeId, presentation } = node;
   const count = Number(presentation.answer);
@@ -149,13 +143,10 @@ async function answer(
     await expect(stage).toHaveAttribute("data-motion", "success");
     await expect(stage).not.toHaveAttribute("data-hint", "glow");
     await expect(page.getByRole("status")).toHaveText(label);
-    if (successAnimation) {
-      const items = stage.locator('[data-asked="true"] > div');
-      await expect(items).toHaveCount(count);
-      for (const item of await items.all()) {
-        await expect(item).toHaveCSS("animation-name", successAnimation);
-      }
-    }
+    // No success animation on the tree: the next round follows straight after Sprout's confirmation.
+    const items = stage.locator('[data-asked="true"] > div');
+    await expect(items).toHaveCount(count);
+    for (const item of await items.all()) await expect(item).toHaveCSS("animation-name", "none");
   }
   await page.evaluate(() => {
     (window as unknown as LocalSessionWindow).currentPeer.level.gain.value = 0;
@@ -163,7 +154,7 @@ async function answer(
   await observer.waitForEvent("output.activity", { after: reply, scope, detail: { state: "quiet" } });
 }
 
-test("counts every round with picture cues and celebrates completion", async ({ page }) => {
+test("counts every round without a picture cue and celebrates completion", async ({ page }) => {
   test.setTimeout(60_000);
   const session = await setup(page);
   await page.goto(seededRoute);
@@ -178,18 +169,14 @@ test("counts every round with picture cues and celebrates completion", async ({ 
     const stage = await waitForRound(page, session.observer, nodeId);
     const kind = arrangement.asked[index];
     const asked = stage.locator('[data-asked="true"]');
-    const cue = page.locator("[data-picture-cue]");
-    await expect(cue).toBeVisible();
-    await expect(cue).toHaveAttribute("data-picture-cue", kind);
-    await expect(cue).toHaveCSS("animation-name", /bubble-pop$/);
+    await expect(page.locator("[data-picture-cue]")).toHaveCount(0);
     await expect(asked).toHaveCount(arrangement.counts[kind]);
     await expect(stage.locator(`[data-kind="${kind}"][data-asked="true"]`)).toHaveCount(arrangement.counts[kind]);
     await expectNoEarlyAnswer(page);
-    await answer(page, session, lesson.nodes[nodeId], { successAnimation: successMoves[kind] });
+    await answer(page, session, lesson.nodes[nodeId]);
   }
   await expect(stageFor(page, "complete")).toHaveAttribute("data-motion", "celebrate");
   await expect(page.getByRole("status")).toHaveText("The tree is all counted!");
-  await expect(page.locator("[data-picture-cue]")).toHaveCount(0);
 });
 
 test("an unclear answer holds without a glow, a wrong answer glows and correction advances", async ({ page }) => {
@@ -217,11 +204,8 @@ test("reduces motion and restarts from the first round after stopping", async ({
   await page.goto(seededRoute);
   await page.getByRole("button", { name: "Play", exact: true }).click();
   await waitForRound(page, session.observer, firstRound);
-  const cue = page.locator("[data-picture-cue]");
-  await expect(cue).toBeVisible();
-  await expect(cue).toHaveCSS("animation-duration", "0s");
 
-  await answer(page, session, lesson.nodes[firstRound], { successAnimation: /highlight$/ });
+  await answer(page, session, lesson.nodes[firstRound]);
   await waitForRound(page, session.observer, secondRound);
   const firstAttempt = await session.observer.cursor();
   await page.getByRole("button", { name: "Stop", exact: true }).click();

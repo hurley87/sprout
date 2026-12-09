@@ -48,8 +48,7 @@
   height: 100%;
 }
 
-.object img,
-.bubble img {
+.object img {
   display: block;
   width: 100%;
   height: 100%;
@@ -59,49 +58,6 @@
 .bow {
   position: absolute;
   inset: 0;
-}
-
-.bubble {
-  position: absolute;
-  top: var(--stage-top, 1rem);
-  right: clamp(1rem, 4vw, 3rem);
-  display: grid;
-  place-items: center;
-  width: clamp(3.75rem, 10vmin, 6rem);
-  aspect-ratio: 1;
-  padding: clamp(0.55rem, 1.4vmin, 0.85rem);
-  border: 3px solid #d28b9f;
-  border-radius: 50%;
-  background: #fff8ee;
-  box-shadow: 0 4px 0 #a6596b40;
-  animation: bubble-pop 360ms 400ms ease-out both;
-}
-
-.bubble[data-opening-cue] {
-  animation-delay: 2.5s;
-}
-
-.stage:is(:not([data-render-token]), [aria-busy="true"]) + .bubble {
-  visibility: hidden;
-  animation: none;
-}
-
-@keyframes bubble-pop {
-  from {
-    visibility: hidden;
-    opacity: 0;
-    scale: 0.65;
-  }
-
-  70% {
-    scale: 1.08;
-  }
-
-  to {
-    visibility: visible;
-    opacity: 1;
-    scale: 1;
-  }
 }
 
 /* Dim with a filter, not opacity, so the room never shows through the tree. */
@@ -120,94 +76,9 @@
   }
 }
 
-.stage[data-motion="success"] [data-asked="true"] {
-  --delay: calc(var(--order) * 650ms);
-  --move-duration: 400ms;
-}
-
-.stage[data-motion="success"] [data-asked="true"] .item {
-  transform-origin: center 12%;
-  animation: highlight var(--move-duration) var(--delay) ease-in-out;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .stage[data-hint="glow"] [data-asked="true"] .item {
     animation: hint-glow 1.8s ease-in-out infinite;
-  }
-
-  .stage[data-motion="success"] [data-asked="true"][data-kind="bauble"] .item {
-    animation-name: swing;
-  }
-
-  .stage[data-motion="success"] [data-asked="true"][data-kind="candy-cane"] .item {
-    animation-name: wiggle;
-  }
-
-  .stage[data-motion="success"] [data-asked="true"][data-kind="gingerbread"] .item {
-    animation-name: rock;
-  }
-
-  .stage[data-motion="success"] [data-asked="true"][data-kind="present"] .item {
-    animation-name: bounce;
-  }
-
-  .stage[data-motion="success"] [data-asked="true"] .bow {
-    animation: bow-pop var(--move-duration) var(--delay) ease-out;
-  }
-}
-
-@keyframes swing {
-  28% {
-    rotate: -12deg;
-  }
-
-  56% {
-    rotate: 10deg;
-    filter: brightness(1.28) drop-shadow(0 0 0.35rem #ffe8a1);
-  }
-
-  82% {
-    rotate: -4deg;
-  }
-}
-
-@keyframes wiggle {
-  24%,
-  70% {
-    rotate: 12deg;
-  }
-
-  46% {
-    rotate: -12deg;
-  }
-}
-
-@keyframes rock {
-  32% {
-    rotate: -10deg;
-  }
-
-  65% {
-    rotate: 8deg;
-  }
-}
-
-@keyframes bounce {
-  42% {
-    translate: 0 -12%;
-  }
-}
-
-@keyframes bow-pop {
-  48% {
-    translate: 0 -12%;
-    scale: 1.08;
-  }
-}
-
-@keyframes highlight {
-  50% {
-    filter: brightness(1.22) drop-shadow(0 0 0.4rem #ffdf80);
   }
 }
 
@@ -238,45 +109,52 @@ section:has([data-voice-activity="your-turn"], [data-voice-activity="listening"]
   animation: twinkle 1.8s ease-in-out infinite;
 }
 
-/* The window pane in the 1600 × 900 backdrop starts at (983, 136). Follow its cover crop. */
+/* fire.png is the flames cut from the backdrop at (170, 345), 170 × 170. Follow its cover crop. */
+.fire {
+  position: absolute;
+  left: calc((100% - var(--background-width)) * var(--background-align) + var(--background-width) * 170 / 1600);
+  top: calc(100% - var(--background-height) * 555 / 900);
+  width: calc(var(--background-width) * 170 / 1600);
+  aspect-ratio: 1;
+}
+
+.fire img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 85%;
+  animation: flicker 1.9s ease-in-out infinite;
+}
+
+.fireGlow {
+  position: absolute;
+  inset: -30%;
+  background: radial-gradient(circle at 50% 68%, #ffc65a73, transparent 55%);
+  mix-blend-mode: screen;
+  animation: glow 2.7s ease-in-out infinite;
+}
+
+/* The window glass in the 1600 × 900 backdrop spans (1213, 144) to (1486, 428). Follow its cover crop. */
 .snow {
   position: absolute;
-  left: calc((100% - var(--background-width)) * var(--background-align) + var(--background-width) * 983 / 1600);
-  top: calc(100% - var(--background-height) * 764 / 900);
-  width: calc(var(--background-width) * 286 / 1600);
-  height: calc(var(--background-height) * 242 / 900);
+  left: calc((100% - var(--background-width)) * var(--background-align) + var(--background-width) * 1213 / 1600);
+  top: calc(100% - var(--background-height) * 756 / 900);
+  width: calc(var(--background-width) * 273 / 1600);
+  height: calc(var(--background-height) * 284 / 900);
   overflow: hidden;
-  border-radius: 5%;
-  visibility: hidden;
+  border-radius: 50% 50% 3% 3% / 32% 32% 3% 3%;
 }
 
-.snow img {
-  position: absolute;
-  bottom: 100%;
-  width: clamp(0.5rem, 1.3cqw, 0.9rem);
+/* Two copies of the snow sheet stacked; sliding by one copy loops without a seam. */
+.snowfall {
+  width: 100%;
+  animation: snowfall 9s linear infinite;
+}
+
+.snowfall img {
+  display: block;
+  width: 100%;
   height: auto;
-}
-
-.stage[data-motion="celebrate"] .snow {
-  visibility: visible;
-}
-
-.stage[data-motion="celebrate"] .snow img {
-  animation: snowfall 4s linear infinite;
-}
-
-.snow img:nth-child(1) {
-  left: 23%;
-}
-
-.stage[data-motion="celebrate"] .snow img:nth-child(2) {
-  left: 48%;
-  animation-delay: -2.65s;
-}
-
-.stage[data-motion="celebrate"] .snow img:nth-child(3) {
-  left: 74%;
-  animation-delay: -1.3s;
 }
 
 @keyframes shine {
@@ -292,45 +170,52 @@ section:has([data-voice-activity="your-turn"], [data-voice-activity="listening"]
   }
 }
 
-@keyframes snowfall {
-  to {
-    bottom: -12%;
-    translate: 0.9rem;
+@keyframes flicker {
+  25% {
+    scale: 1.03 1.08;
+    rotate: -1.5deg;
+    filter: brightness(1.08);
+  }
+  50% {
+    scale: 0.99 1.02;
+    rotate: 1deg;
+  }
+  75% {
+    scale: 1.04 1.12;
+    rotate: -0.5deg;
+    filter: brightness(1.12);
   }
 }
 
-.complete,
+@keyframes glow {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  40% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.75;
+  }
+}
+
+@keyframes snowfall {
+  from {
+    translate: 0 -50%;
+  }
+}
+
 .loading {
   position: absolute;
   color: #573638;
   font-size: clamp(1rem, 2.5vw, 1.5rem);
   text-align: center;
-}
-
-.complete {
-  left: 50%;
-  top: var(--stage-top, 1rem);
-  translate: -50% 0;
-  width: max-content;
-  max-width: 90%;
-  padding: 0.35em 0.85em;
-  border-radius: 999px;
-  background: #fff8eeed;
-}
-
-.loading {
   inset: 0;
   display: grid;
   place-content: center;
   padding: 1rem;
   background: #fff8f1f2;
-}
-
-@media (orientation: landscape) {
-  .complete {
-    left: clamp(1rem, 4vw, 3rem);
-    translate: none;
-  }
 }
 
 @media (orientation: portrait) {
@@ -344,15 +229,10 @@ section:has([data-voice-activity="your-turn"], [data-voice-activity="listening"]
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bubble {
-    animation-duration: 0s;
-  }
-
-  .stage[data-motion="celebrate"] :is(.star, .lights, .snow) img {
+  .stage[data-motion="celebrate"] :is(.star, .lights) img,
+  .snowfall,
+  .fire img,
+  .fireGlow {
     animation: none;
-  }
-
-  .stage[data-motion="celebrate"] .snow {
-    visibility: hidden;
   }
 }
